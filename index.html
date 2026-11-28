@@ -82,7 +82,7 @@ function toast(t){const e=$('#t');e.textContent=t;e.className='show';clearTimeou
 function copy(t){const ok=()=>toast('تم النسخ ✅');
  if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t).then(ok,()=>fb(t,ok));else fb(t,ok)}
 function fb(t,d){const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(e){}a.remove();d()}
-function modal(h){sent();$('#m').innerHTML='<div class="ov" onclick="if(event.target===this)closeM()"><div class="mb">'+h+'</div></div>'}
+function modal(h){$('#m').innerHTML='<div class="ov" onclick="if(event.target===this)closeM()"><div class="mb">'+h+'</div></div>'}
 function closeM(){cartOpen=false;$('#m').innerHTML=''}
 
 /* ---------- الشاشة الأولى والدخول ---------- */
@@ -91,7 +91,7 @@ function homeHTML(){return `<div class="hero"><div style="font-size:64px">🛒</
 <button class="btn sec" onclick="askPass()">🔑 أنا صاحب الدكان</button></div>`}
 function askPass(){modal(`<h3>🔑 كلمة السر</h3><input id="pw" type="password" inputmode="numeric" placeholder="اكتب كلمة السر" onkeydown="if(event.key==='Enter')chk()"><div class="err" id="pe"></div><button class="btn" onclick="chk()">دخول</button><div style="height:8px"></div><button class="btn sec" onclick="closeM()">↩ رجوع</button>`);setTimeout(()=>{const e=$('#pw');e&&e.focus()},100)}
 function chk(){if($('#pw').value.trim()===PASS){closeM();enter('owner')}else{$('#pe').textContent='كلمة السر غلط';$('#pw').value=''}}
-function enter(r){sent();role=r;cart={};q='';tab='home';render()}
+function enter(r){role=r;cart={};q='';tab='home';render()}
 function logout(){role=null;cart={};q='';closeM();render()}
 
 /* ---------- السلة ---------- */
@@ -190,15 +190,16 @@ function render(){const h=$('#hd'),n=$('#nav');
   if(role==='owner'){n.style.display='flex';n.innerHTML=navHTML()}else n.style.display='none'}
  draw();drawBar()}
 render();
-/* زر الرجوع في الموبايل */
-let exitT=0;
-function sent(){if(history.state&&history.state.base)history.pushState({app:1},'')}
-history.replaceState({base:1},'');history.pushState({app:1},'');
-window.addEventListener('popstate',()=>{
- if($('#m').innerHTML){closeM();sent();return}
- if(role==='owner'&&tab!=='home'){tab='home';q='';render();sent();return}
- if(role){logout();sent();return}
- toast('اضغط رجوع مرة تانية للخروج');clearTimeout(exitT);exitT=setTimeout(sent,2000)});
+/* زر الرجوع في الموبايل (Capacitor) */
+let lastBack=0;
+const CA=()=>window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.App;
+function goBack(){
+ if($('#m').innerHTML){closeM();return}
+ if(role==='owner'&&tab!=='home'){tab='home';q='';render();return}
+ if(role){logout();return}
+ if(Date.now()-lastBack<2000){const a=CA();if(a&&a.exitApp)a.exitApp();return}
+ lastBack=Date.now();toast('اضغط رجوع مرة تانية للخروج')}
+try{const a=CA();if(a&&a.addListener)a.addListener('backButton',goBack)}catch(e){}
 if("serviceWorker" in navigator&&location.protocol.startsWith("http")){try{navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}}
 </script>
 </body>
